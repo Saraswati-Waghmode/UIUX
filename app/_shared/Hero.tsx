@@ -26,33 +26,52 @@ import axios from 'axios'
 function Hero() {
   const [userInput, setUserInput] = useState<string>("")
   const [device,setDevice]=useState<string>('website')
-  const {user}= useUser();
-  const router=useRouter();
-  const [loading,setLoading]=useState(false);
+  const { user, isLoaded } = useUser();
+  const { getToken } = useAuth();
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
 
-  const onCreateProject=async()=>{
-    if(!user)
-    {
-       router.push('/sign-in');
-       return;
-    }
-    if (!userInput) {
-      return;
-    }
-    setLoading(true);
-    const projectId = crypto.randomUUID();
-    const result= await axios.post('/api/user/project',{
-      userInput:userInput,
-      device:device,
-      projectId:projectId
-    })
+const onCreateProject = async () => {
+  if (!isLoaded) return;
 
-    console.log(result.data);
-    setLoading(false);
-
-    router.push('/project/'+projectId);
+  if (!user) {
+    router.push("/sign-in");
+    return;
   }
 
+  if (!userInput.trim()) return;
+
+  setLoading(true);
+
+  const projectId = crypto.randomUUID();
+
+  try {
+    const token = await getToken();
+
+    const result = await axios.post(
+      "/api/user/project",
+      {
+        userInput,
+        device,
+        projectId,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    console.log(result.data);
+
+    router.push("/project/" + projectId);
+
+  } catch (error) {
+    console.error("Project Create Error:", error);
+  } finally {
+    setLoading(false);
+  }
+};
   return (
     <div className='p-10 md:px-24 lg:px-48 xl:px-60 mt-8'>
       <div className='flex items-center justify-center w-full mb-5'> 

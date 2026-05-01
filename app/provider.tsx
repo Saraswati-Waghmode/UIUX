@@ -1,32 +1,53 @@
-"use client"
-import React, { useEffect, useState } from 'react'
-import axios from 'axios'
-import { UserDetailContext } from '@/context/UserDetailContext'
-import { useUser } from '@clerk/nextjs'
+"use client";
 
-function Provider({children}: any) {
-    const {user}=useUser();
-    const [UserDetail,setUserDetail]=useState()
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { useAuth, useUser } from "@clerk/nextjs";
+import { UserDetailContext } from "@/context/UserDetailContext";
 
-    useEffect(()=>{
-     if (user) {
-            CreateNewUser();
+function Provider({ children }: any) {
+  const { isLoaded, isSignedIn, user } = useUser();
+  const { getToken } = useAuth();
+
+  const [UserDetail, setUserDetail] = useState(null);
+
+  useEffect(() => {
+    if (isLoaded && isSignedIn && user) {
+      CreateNewUser();
+    }
+  }, [isLoaded, isSignedIn, user]);
+
+  const CreateNewUser = async () => {
+    try {
+      const token = await getToken();
+
+      if (!token) {
+        console.log("No token found");
+        return;
+      }
+
+      const result = await axios.post(
+        "/api/user",
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
-    },[user])
+      );
 
-    const CreateNewUser=async()=>{
-      try {
-            const result=await axios.post('/api/user',{});
-            console.log(result.data);
-            setUserDetail(result?.data);
-        } catch (error) {
-            console.error("Error creating user:", error);
-        }
-    }  
+      setUserDetail(result.data);
+
+    } catch (error) {
+      console.error("Create User Error:", error);
+    }
+  };
+
   return (
-    <UserDetailContext.Provider value={{UserDetail,setUserDetail}}>
-    <div>{children}</div>
+    <UserDetailContext.Provider value={{ UserDetail, setUserDetail }}>
+      {children}
     </UserDetailContext.Provider>
-  )
+  );
 }
-export default Provider
+
+export default Provider;
