@@ -92,6 +92,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../app/api/generate-screen-ui/route.tsx
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/generate-screen-ui">> = Specific
+  const handler = {} as typeof import("../../app/api/generate-screen-ui/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../app/api/user/project/route.tsx
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/user/project">> = Specific

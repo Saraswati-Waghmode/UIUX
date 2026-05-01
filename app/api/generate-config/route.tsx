@@ -5,8 +5,9 @@ import { APP_LAYOUT_CONFIG_PROMPT } from "@/data/Prompt";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
+    
     const { userInput, deviceType, projectId } = await req.json();
-
+    
     const aiResult = await openrouter.chat.send({
       chatRequest: {
         model: "anthropic/claude-sonnet-4.6",

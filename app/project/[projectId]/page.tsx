@@ -15,23 +15,45 @@ function ProjectCanvasPlayground() {
   const [loadingMsg, setLoadingMsg] = useState('Loading');
 
   useEffect(() => {
-    if (projectId) {
-      GetProjectDetail();
-    }
+    projectId && GetProjectDetail();
   }, [projectId]);
 
+  useEffect(() => {
+    if (projectDetail && (!screenConfig || screenConfig.length === 0)) {
+      generateScreenConfig();
+    } else if (projectDetail && screenConfig && screenConfig.length > 0) {
+      GenerateScreenUIUX();
+    }
+  }, [projectDetail, screenConfig]);
+
+  const GetProjectDetail = async () => {
+    setLoading(true);
+    setLoadingMsg('Loading...');
+    try {
+      const result = await axios.get('/api/user/project?projectId=' + projectId);
+      console.log(result.data);
+      setProjectDetail(result?.data?.projectDetail);
+      setScreenConfig(result?.data?.screenConfig);
+      setLoading(false);
+    } 
+    catch (error) {
+      console.error("Error fetching project:", error);
+      setLoading(false);
+    }
+  };
+
   const generateScreenConfig = async () => {
-    if (!projectId) return;
 
     setLoading(true);
     setLoadingMsg('Generating Screens Config');
-
+    
     try {
       const result = await axios.post('/api/generate-config', {
-        projectId,
+        projectId: projectId,
         deviceType: projectDetail?.device,
-        userInput: projectDetail?.userInput,
+        userInput: projectDetail?.userInput
       });
+
       console.log(result.data);
       await GetProjectDetail();
     } catch (error) {
@@ -41,28 +63,32 @@ function ProjectCanvasPlayground() {
     }
   };
 
-  const GetProjectDetail = async () => {
-    if (!projectId) return;
-
+  const GenerateScreenUIUX = async () => {
     setLoading(true);
-    setLoadingMsg('Loading...');
 
-    try {
-      const result = await axios.get('/api/user/project?projectId=' + projectId);
-      console.log(result.data);
-      setProjectDetail(result?.data?.projectDetail);
-      setScreenConfig(result?.data?.screenConfig);
-      const hasProjectDetail = result?.data?.projectDetail;
-      const hasScreenConfig = result?.data?.screenConfig;
-
-      if (hasProjectDetail && (!hasScreenConfig || hasScreenConfig.length === 0)) {
-        await generateScreenConfig();
+    for (let index = 0; index < screenConfig?.length; index++) {
+      const screen = screenConfig[index];
+      if (screen?.code) continue;
+      
+      setLoadingMsg('Generating UI for screen ' + (index + 1));
+      try {
+        const result = await axios.post('/api/generate-screen-ui', {
+          projectId,
+          screenId: screen?.screenId,
+          screenName: screen?.screenName,
+          purpose: screen?.purpose,
+          screenDescription: screen?.screenDescription,
+          //projectVisualDescription:projectDetail?.visualDescription
+        });
+        console.log(result.data);
+        setScreenConfig(prev => prev.map((item, i) =>
+          (i === index ? result.data : item)
+        ));
+      } catch (error) {
+        console.error('Error generating UI for screen:', error);
       }
-    } catch (error) {
-      console.error('Error fetching project:', error);
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   };
 
   return (
@@ -83,4 +109,4 @@ function ProjectCanvasPlayground() {
   );
 }
 
-export default ProjectCanvasPlayground
+export default ProjectCanvasPlayground;
