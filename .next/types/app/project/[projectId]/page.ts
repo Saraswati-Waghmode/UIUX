@@ -1,4 +1,4 @@
-// File: C:\Personal\Manthan\mini project\UI-UX PROJECT\uiuxweb\app\project\[projectId]\page.tsx
+// File: C:\Users\Dell\OneDrive\Desktop\uiuxweb\app\project\[projectId]\page.tsx
 import * as entry from '../../../../../app/project/[projectId]/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

@@ -1,4 +1,4 @@
-// File: C:\Personal\Manthan\mini project\UI-UX PROJECT\uiuxweb\app\layout.tsx
+// File: C:\Users\Dell\OneDrive\Desktop\uiuxweb\app\layout.tsx
 import * as entry from '../../../app/layout.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

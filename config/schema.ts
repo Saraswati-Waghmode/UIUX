@@ -1,4 +1,5 @@
-import { integer, pgTable, varchar, timestamp, jsonb, json, text } from "drizzle-orm/pg-core";
+import { THEMES } from "@/data/Themes";
+import { integer, pgTable, varchar, timestamp,jsonb, json, text } from "drizzle-orm/pg-core";
 
 export const usersTable = pgTable("users", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
@@ -22,7 +23,7 @@ export const ProjectTable=pgTable("projects",{
 
 export const ScreenConfigTable=pgTable('screenConfig',{
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  projectId:varchar().references(()=>ProjectTable.projectId),
+  projectId:varchar().references(()=> ProjectTable.projectId),
   screenId:varchar(),
   screenName:varchar(),
   purpose:varchar(),

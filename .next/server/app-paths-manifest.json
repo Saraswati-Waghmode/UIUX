@@ -1,4 +1,10 @@
 {
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/api/user/route": "app/api/user/route.js",
+  "/api/user/project/route": "app/api/user/project/route.js",
+  "/api/generate-config/route": "app/api/generate-config/route.js",
+  "/api/generate-screen-ui/route": "app/api/generate-screen-ui/route.js",
   "/page": "app/page.js",
+  "/(auth)/sign-in/[[...sign-in]]/page": "app/(auth)/sign-in/[[...sign-in]]/page.js",
   "/project/[projectId]/page": "app/project/[projectId]/page.js"
 }

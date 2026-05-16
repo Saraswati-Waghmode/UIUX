@@ -1,4 +1,4 @@
-// File: C:\Personal\Manthan\mini project\UI-UX PROJECT\uiuxweb\app\api\user\route.tsx
+// File: C:\Users\Dell\OneDrive\Desktop\uiuxweb\app\api\user\route.tsx
 import * as entry from '../../../../../app/api/user/route.js'
 import type { NextRequest } from 'next/server.js'
 

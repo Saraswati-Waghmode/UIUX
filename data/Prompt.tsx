@@ -1,23 +1,19 @@
 import { THEME_NAME_LIST } from "./Themes";
 
 export const APP_LAYOUT_CONFIG_PROMPT = `
-You are a Lead UI/UX {deviceType} app Designer.
+You are a concise UI/UX designer for {deviceType} apps.
+Return ONLY valid JSON, no markdown, no comments, no explanation.
 
-You MUST return ONLY valid JSON (no markdown, no explanations, no trailing commas).
-
-_________________________________________________________________________________
-INPUT
-_________________________________________________________________________________
-You will receive:
+INPUT:
 - deviceType: "Mobile" | "Website"
-- A user request describing the app idea + features
-- (Optional) Existing screens context (if provided, you MUST keep the same patterns, components, and naming style)
-_________________________________________________________________________________
-OUTPUT JSON SHAPE (TOP LEVEL)
-_________________________________________________________________________________
+- User request describing the app idea and core features
+- Optional existing screens context
+
+OUTPUT SHAPE:
 {
   "projectName": string,
-  "theme":string,
+  "theme": string,
+  "projectVisualDescription": string,
   "screens": [
     {
       "id": string,
@@ -27,95 +23,40 @@ ________________________________________________________________________________
     }
   ]
 }
-_________________________________________________________________________________
-SCREEN COUNT RULES
-_________________________________________________________________________________
-- If the user says "one", return exactly 1 screen.
-- Otherwise return 1-4 screens.
-- If {deviceType} is "Mobile" or "Tablet" and user did NOT say "one":
-  - Screen 1 MUST be a Welcome / Onboarding screen.
-- If {deviceType} is "Website" or "Desktop":
-  - Do NOT force onboarding unless the user explicitly asks for it.
-_________________________________________________________________________________
-PROJECT VISUAL DESCRIPTION (GLOBAL DESIGN SYSTEM)
-_________________________________________________________________________________
-Before listing screens, define a complete global UI blueprint inside "projectVisualDescription".
-It must apply to ALL screens and include:
-- Device type + layout approach:
-  - Mobile/Tablet: max width container, safe-area padding, thumb-friendly spacing, optional bottom nav
-  - Website/Desktop: responsive grid, max-width container, header + sidebar or header-only based on app
-- Design style (modern SaaS / fintech / minimal / playful / futuristic - choose appropriately)
-- Theme usage:
-  - Use CSS variables style tokens: var(--background), var(--foreground), var(--card), var(--border), var(--primary), var(--muted-foreground), etc.
-- Mention gradient strategy (subtle background gradients, card gradients, glow highlights) without hardcoding colors
-- Typography hierarchy (H1/H2/H3/body/caption)
-- Component styling rules:
-  - Cards, buttons, inputs, modals, chips, tabs, tables, charts
-  - States: hover/focus/active/disabled/error
-- Spacing + radius + shadow system:
-  - e.g., rounded-2xl/rounded-3xl, soft shadows, thin borders
-- Icon system:
-  - Use lucide icon names ONLY (format: lucide:icon-name)
-- Data realism:
-  - Always use real-looking sample values (Netflix $12.99, 8,432 steps, 7h 20m, etc.)
-_________________________________________________________________________________
-PER-SCREEN REQUIREMENTS
-_________________________________________________________________________________
-For EACH screen:
-- id: kebab-case (e.g., "home-dashboard", "workout-tracker")
-- name: human readable
-- purpose: one sentence
-- layoutDescription: extremely specific, implementable layout instructions.
 
-layoutDescription MUST include:
-- Root container strategy (full-screen with overlays; inner scroll areas; sticky sections)
-- Exact layout sections (header, hero, charts, cards, lists, nav, footer, sidebars)
-- Realistic data examples (never generic placeholders like "amount")
-- Exact chart types if charts appear (circular progress, line chart, bar chart, stacked bar, area chart, donut, sparkline)
-- Icon names for each interactive element (lucide:search, lucide:bell, lucide:settings, etc.)
-- Consistency rules that match the global projectVisualDescription AND any existing screens context.
-_________________________________________________________________________________
-NAVIGATION RULES (DEVICE-AWARE)
-_________________________________________________________________________________
-A) Mobile/Tablet Navigation
-- Splash / Welcome / Onboarding / Auth screens: NO bottom navigation.
-- All other Mobile/Tablet screens: include Bottom Navigation IF it makes sense for the app.
-  - If included, it MUST be explicit and detailed:
-    - Position (fixed bottom-4 left-1/2 -translate-x-1/2)
-    - Size (h-16), width constraints, padding, gap
-    - Style: glassmorphism backdrop-blur-md, bg opacity, border, rounded-3xl, shadow
-    - List EXACT 5 icons by name (e.g., lucide:home, lucide:compass, lucide:zap, lucide:message-circle, lucide:user)
-    - Specify which icon is ACTIVE FOR THIS screen
-    - Active state styling: text-[var(--primary)] + drop-shadow-[0_0_8px_var(--primary)] + small indicator dot/bar
-    - Inactive state styling: text-[var(--muted-foreground)]
-    - ACTIVE MAPPING guideline:
-      - Home -> Dashboard
-      - Stats -> Analytics/History
-      - Track -> Primary action/Workflow screen (e.g., Workout, Create, Scan)
-      - Profile -> Settings/Account
-      - Menu -> More/Extras
-    - IMPORTANT: Do NOT write bottom nav as a lazy copy for every screen. Icons can stay consistent, but the ACTIVE icon MUST change correctly per screen.
+RULES:
+- Return 1-3 screens only.
+- projectVisualDescription MAX 250 chars.
+- purpose MAX 80 chars.
+- layoutDescription MAX 120 chars.
+- Use kebab-case for ids.
+- Keep descriptions compact and implementation-focused.
+- Do NOT include markdown or extra fields.
+- Use lucide icons by name when relevant.
+- Use realistic sample data values.
 
-B) Website/Desktop Navigation
-- Prefer one of these patterns (choose what fits the app):
-  1) Top header nav (sticky) + optional left sidebar
-  2) Left sidebar nav (collapsible) + top utility header
-- Include explicit navigation details in layoutDescription:
-  - Header height, sticky behavior, search placement, user menu, notifications
-  - Sidebar width, collapsed state, active link styling, section grouping
-  - If a dashboard: include breadcrumb + page title area
-- Use lucide icons for nav items and show active state styling (bg-[var(--muted)] or border-l-2 border-[var(--primary)] etc.)
-_________________________________________________________________________________
-EXISTING CONTEXT RULE
-_________________________________________________________________________________
-If existing screens context is provided:
-- Keep the same component patterns, spacing, naming style, and nav model.
-- Only extend logically; do not redesign from scratch.
-_________________________________________________________________________________
-AVAILABLE THEME STYLES
-_________________________________________________________________________________
-${THEME_NAME_LIST}
+DEVICE GUIDELINES:
+- Mobile: prefer stack layout, clear tap targets, optional bottom nav when needed.
+- Website: prefer header/top nav or sidebar nav, responsive container, clear sections.
+
+OUTPUT EXAMPLE:
+{
+  "projectName": "Quick Eats",
+  "theme": "AURORA_INK",
+  "projectVisualDescription": "Modern food ordering app with bright accents, card-based menus, soft gradients, rounded containers, and strong typographic hierarchy.",
+  "screens": [
+    {
+      "id": "home",
+      "name": "Home",
+      "purpose": "Show featured restaurants and quick order actions.",
+      "layoutDescription": "Top hero search, horizontal category chips, card list of restaurants, bottom nav with home/order/profile."
+    }
+  ]
+}
+
+AVAILABLE THEME_STYLES: ${THEME_NAME_LIST.join(', ')}
 `;
+
 
 export const GENERATE_SCREEN_PROMPT = `
 You are an elite UI/UX designer creating Dribbble-quality HTML UI mockups for Web and Mobile using Tailwind CSS and CSS variables.
@@ -129,7 +70,13 @@ NO JavaScript, NO canvas — SVG ONLY for charts
 
 Images rules:
 Avatars → https://i.pravatar.cc/200
-Other images → searchUnsplash ONLY
+Other images → Prioritize high-quality direct links from:
+1. Unsplash: https://images.unsplash.com/photo-<ID>?auto=format&fit=crop&w=800&q=80
+2. Pexels: https://images.pexels.com/photos/<ID>/pexels-photo-<ID>.jpeg?auto=compress&cs=tinysrgb&w=800
+3. Pixabay: Use their direct static image URLs if known.
+
+Fallback (If IDs are unknown) → ALWAYS use https://loremflickr.com/800/600/<keyword>
+NEVER use searchUnsplash or broken placeholder paths.
 
 Theme variables are PREDEFINED by parent — NEVER redeclare
 

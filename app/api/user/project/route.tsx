@@ -1,5 +1,5 @@
 import { db } from "@/config/db";
-import { ProjectTable, ScreenConfigTable } from "@/config/schema";
+import { ProjectTable, ScreenConfigTable, usersTable } from "@/config/schema";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { and, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
@@ -7,7 +7,12 @@ import { NextRequest, NextResponse } from "next/server";
 export async function POST(req: NextRequest) {
       try {
          const { userInput, device, projectId } = await req.json();
+         const authState = await auth();
+         console.log("Auth State:", authState);
+         console.log("Authorization Header:", req.headers.get("authorization"));
+         
          const user = await currentUser();
+         console.log("Current User:", user ? user.id : "null");
 
          if(!user){
             return NextResponse.json({error:"Unauthorized"}, {status:401});
@@ -18,9 +23,21 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "User email not found" }, { status: 400 });
         }
 
+        const existingUser = await db
+          .select()
+          .from(usersTable)
+          .where(eq(usersTable.email, email));
+
+        if (existingUser.length === 0) {
+          await db.insert(usersTable).values({
+            name: user.fullName ?? "",
+            email,
+          });
+        }
+
          const result= await db.insert(ProjectTable).values({
             projectId: projectId,
-            userId: user?.primaryEmailAddress?.emailAddress as string,
+            userId: email,
             device: device,
             userInput:userInput
          }).returning();
